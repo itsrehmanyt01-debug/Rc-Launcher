@@ -30,6 +30,9 @@ jobs:
       - run: |
           rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
           cargo install cargo-ndk
+      - name: Fix resource conflicts
+        run: |
+          sed -i '/materialColorOnSecondaryContainer/d' ZalithLauncher/src/main/res/values/themes.xml
       - run: bash gradlew :ZalithLauncher:assembleDebug -Darch=arm64
       - uses: actions/upload-artifact@v4
         with:
