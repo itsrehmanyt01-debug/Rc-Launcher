@@ -1,0 +1,28 @@
+name: Build RC Launcher
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set app name
+        run: |
+          f=ZalithLauncher/gradle.properties
+          sed -i 's/^launcher_name=.*/launcher_name=RCLauncher/; s/^launcher_app_name=.*/launcher_app_name=RC Launcher/; s/^launcher_short_name=.*/launcher_short_name=RC/' $f
+          grep -q '^launcher_app_name=RC Launcher' $f
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;25.2.9519653"
+      - run: |
+          rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+          cargo install cargo-ndk
+      - run: bash gradlew :ZalithLauncher:assembleDebug -Darch=arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC-Launcher-APK
+          path: ZalithLauncher/build/outputs/apk/**/*.apk
