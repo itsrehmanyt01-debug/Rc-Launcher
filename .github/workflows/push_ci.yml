@@ -15,11 +15,12 @@ jobs:
           grep -q '^launcher_app_name=RC Launcher' $f
       - name: Rename text in screens
         run: |
-          find ZalithLauncher/src/main/res -path '*/values*/*.xml' -exec sed -i -E '/about|copyright|license|credit|sponsor/I! s/Zalith ?Launcher( 2)?/RC Launcher/g' {} +
+          find ZalithLauncher/src/main/res -path '*/values*/*.xml' -exec sed -i -E '/about|copyright|license|credit|sponsor/I! s/Zalith Launcher( 2)?/RC Launcher/g' {} +
       - name: Set logo
         run: |
           d=ZalithLauncher/src/main
           if [ -f $d/res/drawable/rc_logo.png ]; then
+            rm -f $d/res/drawable/rc_logo.xml
             sed -i -E 's#android:(icon|roundIcon)="[^"]*"#android:\1="@drawable/rc_logo"#g' $d/AndroidManifest.xml
           fi
       - uses: actions/setup-java@v4
@@ -30,9 +31,6 @@ jobs:
       - run: |
           rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
           cargo install cargo-ndk
-      - name: Fix resource conflicts
-        run: |
-          sed -i '/materialColorOnSecondaryContainer/d' ZalithLauncher/src/main/res/values/themes.xml
       - run: bash gradlew :ZalithLauncher:assembleDebug -Darch=arm64
       - uses: actions/upload-artifact@v4
         with:
